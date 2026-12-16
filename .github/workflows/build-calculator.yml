@@ -1,4 +1,4 @@
-name: Build Calculator (All Platforms)
+name: Build Calculator (Windows + Linux)
 
 on:
   workflow_dispatch:
@@ -38,7 +38,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Calculator-Windows
-          path: Calculator Electron/dist/*.exe
+          path: Calculator Electron/release/*.exe
           if-no-files-found: warn
 
   build-linux:
@@ -91,55 +91,22 @@ jobs:
       - name: 🔍 Check build output
         working-directory: ./Calculator Electron
         run: |
-          echo "=== Listing dist directory ==="
-          ls -lah dist/ || true
+          echo "=== Listing release directory ==="
+          ls -lah release/ || true
           echo "=== Searching for AppImage files ==="
-          find dist -name "*.AppImage" -type f || echo "No AppImage found"
+          find release -name "*.AppImage" -type f || echo "No AppImage found"
 
       - name: 💾 Upload Linux AppImage
         uses: actions/upload-artifact@v4
         with:
           name: Calculator-Linux-AppImage
           path: |
-            Calculator Electron/dist/*.AppImage
-            Calculator Electron/dist/**/*.AppImage
-          if-no-files-found: warn
-
-  build-macos:
-    runs-on: macos-latest
-
-    steps:
-      - name: 🧩 Checkout code
-        uses: actions/checkout@v4
-
-      - name: ⚙️ Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 18
-
-      - name: 📦 Install dependencies
-        working-directory: ./Calculator Electron
-        run: npm install
-
-      - name: 🏗️ Build Vite project
-        working-directory: ./Calculator Electron
-        run: npm run build
-
-      - name: 🧮 Build Electron for macOS
-        working-directory: ./Calculator Electron
-        run: npm run electron:build:mac
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: 💾 Upload macOS artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Calculator-macOS
-          path: Calculator Electron/dist/*.dmg
+            Calculator Electron/release/*.AppImage
+            Calculator Electron/release/**/*.AppImage
           if-no-files-found: warn
 
   release:
-    needs: [build-windows, build-linux, build-macos]
+    needs: [build-windows, build-linux]
     runs-on: ubuntu-latest
 
     steps:
@@ -157,4 +124,3 @@ jobs:
           files: artifacts/**/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
