@@ -32,7 +32,7 @@
     ],
     "directories": {
       "buildResources": "build",
-      "output": "dist"
+      "output": "release"
     },
     "win": {
       "target": [
